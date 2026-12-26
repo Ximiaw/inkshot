@@ -1,0 +1,76 @@
+{
+  "name": "inkshot",
+  "type": "module",
+  "displayName": "Inkshot · 代码截图",
+  "version": "0.2.0",
+  "description": "截取选中代码或整份文件，实时预览，导出单张 PNG 长图。全程本地渲染。",
+  "publisher": "ximiaw",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "screenshot",
+    "code",
+    "snippet",
+    "png",
+    "截图"
+  ],
+  "main": "./dist/extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "inkshot.capture",
+        "title": "Inkshot: 代码截图"
+      },
+      {
+        "command": "inkshot.captureFile",
+        "title": "Inkshot: 整个文件截图"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "inkshot.capture",
+          "when": "editorHasSelection",
+          "group": "9_cutcopypaste@9"
+        },
+        {
+          "command": "inkshot.captureFile",
+          "group": "9_cutcopypaste@10"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test --test-isolation=none tests/*.test.mjs",
+    "test:ui": "npm run build && node --experimental-strip-types tests/ui.mjs",
+    "bench": "npm run build && node --experimental-strip-types scripts/bench.mjs",
+    "vscode:prepublish": "npm run check && npm run build",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license",
+    "bench:long": "npm run build && node --experimental-strip-types scripts/bench-long.mjs"
+  },
+  "files": [
+    "dist/**",
+    "media/inkshot.png"
+  ],
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "3.9.2",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.61.1",
+    "typescript": "5.9.3"
+  },
+  "icon": "media/inkshot.png"
+}

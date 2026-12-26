@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src %SOURCE%; script-src 'nonce-%NONCE%';">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inkshot</title>
+  <link rel="stylesheet" href="%STYLE%">
+  <script nonce="%NONCE%" src="%SCRIPT%" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="logo">
+        <path d="M4 12V7q0-3 3-3h6m6 0h6q3 0 3 3v5M4 20v5q0 3 3 3h6m6 0h6q3 0 3-3v-5" stroke-width="2.7"/>
+        <path d="m12 12-4.5 4 4.5 4m8-8 4.5 4-4.5 4m-2.5-11-3 14" stroke-width="2.2"/>
+      </svg><span>Inkshot<small id="scope" hidden></small></span>
+    </div>
+    <div class="actions">
+      <button id="copy" disabled title="复制图片 (Ctrl / ⌘ + C)" aria-label="复制图片">
+        <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg><span id="fullCopy">复制<span class="extra">图片</span></span><span id="smallCopy" hidden>复制小图</span>
+      </button>
+      <button id="save" class="primary" disabled title="保存 PNG (Ctrl / ⌘ + S)" aria-label="保存 PNG">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span>保存<span class="extra"> PNG</span></span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="stage" aria-label="截图预览">
+      <div id="viewport">
+        <div class="center">
+          <div id="surface" hidden><canvas id="preview" role="img" aria-label="代码截图预览"></canvas></div>
+          <p id="error" role="alert" hidden></p>
+        </div>
+      </div>
+      <div id="status" role="status" hidden><span id="message"></span><button id="cancel" hidden>取消</button></div>
+      <div class="toolbar">
+        <span id="dimensions" title="导出尺寸"></span>
+        <div class="zoom">
+          <button id="minus" title="缩小预览" aria-label="缩小预览"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button id="percent" title="原始大小"></button>
+          <button id="plus" title="放大预览" aria-label="放大预览"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+          <button id="fit" title="适应窗口" aria-label="适应窗口"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
+        </div>
+        <div class="segments" id="scale" role="group" aria-label="导出倍率">
+          <button data-value="1" title="原始分辨率">1×</button>
+          <button data-value="2" title="二倍分辨率">2×</button>
+          <button data-value="3" title="三倍分辨率">3×</button>
+        </div>
+      </div>
+    </section>
+    <aside aria-label="样式设置">
+      <div class="heading">
+        <h1><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>样式设置</h1>
+        <button id="reset" title="恢复默认样式"><svg viewBox="0 0 24 24"><path d="M3.5 11A8.5 8.5 0 1 1 6 18M3.5 5v6h6"/></svg>重置</button>
+      </div>
+      <div class="appearance">
+        <div class="field"><span>画布背景</span><span id="bgName"></span></div>
+        <div class="swatches" id="background" role="group" aria-label="画布背景">
+          <button data-value="aurora" title="极光" aria-label="极光"></button>
+          <button data-value="iris" title="鸢尾" aria-label="鸢尾"></button>
+          <button data-value="sunset" title="落日" aria-label="落日"></button>
+          <button data-value="ocean" title="深海" aria-label="深海"></button>
+          <button data-value="rose" title="花间" aria-label="花间"></button>
+          <button data-value="slate" title="雾灰" aria-label="雾灰"></button>
+          <button data-value="clear" class="checker" title="透明" aria-label="透明"></button>
+          <button data-value="solid" id="solid" title="自定义纯色" aria-label="自定义纯色">
+            <svg viewBox="0 0 24 24"><path d="m15 8 4-4a2 2 0 1 1 2.8 2.8l-4 4M12.5 6.5l6 6m-2-2L7 20H4v-3l9.5-9.5"/></svg>
+          </button>
+        </div>
+        <input id="color" type="color" tabindex="-1" aria-label="自定义背景色">
+        <div class="theme">
+          <span>代码主题</span>
+          <div class="segments" id="theme" role="group" aria-label="代码主题">
+            <button data-value="dark"><svg viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg>深色</button>
+            <button data-value="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>浅色</button>
+            <button data-value="auto" title="跟随 VS Code 深浅模式">跟随</button>
+          </div>
+        </div>
+      </div>
+      <div class="sliders">
+        <label class="slider" for="size">字号<input type="range" id="size" min="12" max="28"><output for="size" id="sizeValue"></output></label>
+        <label class="slider" for="padding">边距<input type="range" id="padding" min="0" max="96" step="2"><output for="padding" id="paddingValue"></output></label>
+      </div>
+      <div class="details">
+        <label>行号<select id="numbers"><option value="source">原始行号</option><option value="relative">从 1 开始</option><option value="off">隐藏</option></select></label>
+        <label>文件名<input id="filename" type="checkbox" role="switch"></label>
+        <label>窗口圆点<input id="controls" type="checkbox" role="switch"></label>
+        <label>阴影<input id="shadow" type="checkbox" role="switch"></label>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>
